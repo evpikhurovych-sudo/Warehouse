@@ -3,7 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.9.34607.119
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Warehouse", "Warehouse\Warehouse.csproj", "{898A5084-55F0-4537-BEE4-2139DD5B21C0}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Warehouse", "Warehouse\Warehouse.csproj", "{898A5084-55F0-4537-BEE4-2139DD5B21C0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WarehouseTest", "WarehouseTest\WarehouseTest.csproj", "{29F3BD43-66DB-4C03-859E-0DB27AA01566}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{898A5084-55F0-4537-BEE4-2139DD5B21C0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{898A5084-55F0-4537-BEE4-2139DD5B21C0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{898A5084-55F0-4537-BEE4-2139DD5B21C0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{29F3BD43-66DB-4C03-859E-0DB27AA01566}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{29F3BD43-66DB-4C03-859E-0DB27AA01566}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{29F3BD43-66DB-4C03-859E-0DB27AA01566}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{29F3BD43-66DB-4C03-859E-0DB27AA01566}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

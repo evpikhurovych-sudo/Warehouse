@@ -2,66 +2,17 @@
 
 public class Warehouse
 {
-    private string name;
-    private string location;
-    private int capacity;
-    private int currentLoad;
-    private WarehouseType type;
-
- 
     private static int objectCount = 0;
 
-    // Властивості
-    public string Name
-    {
-        get => name;
-        set => name = !string.IsNullOrWhiteSpace(value) ? value : "NoName";
-    }
-
-    public string Location
-    {
-        get => location;
-        set => location = !string.IsNullOrWhiteSpace(value) ? value : "Unknown";
-    }
-
-    public int Capacity
-    {
-        get => capacity;
-        set => capacity = value > 0 ? value : 100;
-    }
-
-    public int CurrentLoad
-    {
-        get => currentLoad;
-        set => currentLoad = (value >= 0 && value <= capacity) ? value : 0;
-    }
-
-    public WarehouseType Type
-    {
-        get => type;
-        set => type = value;
-    }
-
-    public bool IsOverloaded => currentLoad > capacity;
+    public string Name { get; set; }
+    public string Location { get; set; }
+    public int Capacity { get; set; }
+    public int CurrentLoad { get; set; }
+    public WarehouseType Type { get; set; }
 
     // Конструктори
     public Warehouse()
     {
-        Name = "NoName";
-        Location = "Unknown";
-        Capacity = 100;
-        CurrentLoad = 0;
-        Type = WarehouseType.Temporary;
-        objectCount++;
-    }
-
-    public Warehouse(string name, string location, int capacity)
-    {
-        Name = name;
-        Location = location;
-        Capacity = capacity;
-        CurrentLoad = 0;
-        Type = WarehouseType.Regional;
         objectCount++;
     }
 
@@ -75,43 +26,31 @@ public class Warehouse
         objectCount++;
     }
 
-    // Методи
+    // Метод додавання вантажу
     public void AddCargo(int amount)
     {
-        if (currentLoad + amount <= capacity)
-            currentLoad += amount;
-        else
-            Console.WriteLine("⚠ Перевищено місткість складу!");
+        if (CurrentLoad + amount > Capacity)
+            throw new InvalidOperationException("Перевищено місткість складу!");
+        CurrentLoad += amount;
     }
 
-    public void AddCargo() => AddCargo(100);
-
+    // Метод видалення вантажу
     public void RemoveCargo(int amount)
     {
-        if (currentLoad - amount >= 0)
-            currentLoad -= amount;
-        else
-            Console.WriteLine("⚠ Недостатньо вантажу на складі!");
+        if (CurrentLoad - amount < 0)
+            throw new InvalidOperationException("Неможливо видалити більше, ніж є!");
+        CurrentLoad -= amount;
     }
 
-    public string GetInfo()
-    {
-        return $"Склад: {Name}, Місто: {Location}, Місткість: {Capacity}т, Завантажено: {CurrentLoad}т, Тип: {Type}";
-    }
+    // Метод підрахунку створених об’єктів
+    public static int GetObjectCount() => objectCount;
 
-    //  Перевизначення ToString()
-    public override string ToString()
-    {
-        return GetInfo();
-    }
-
-    //  Static методи
+    // Метод перетворення рядка у Warehouse
     public static Warehouse Parse(string s)
     {
-        // Формат рядка: "Name;Location;Capacity;CurrentLoad;Type"
         var parts = s.Split(';');
         if (parts.Length != 5)
-            throw new FormatException("❌ Невірний формат рядка для Parse!");
+            throw new FormatException("Неправильний формат рядка для Warehouse.");
 
         return new Warehouse(
             parts[0],
@@ -122,8 +61,10 @@ public class Warehouse
         );
     }
 
+    // Метод спроби парсингу
     public static bool TryParse(string s, out Warehouse result)
     {
+        result = null;
         try
         {
             result = Parse(s);
@@ -131,13 +72,25 @@ public class Warehouse
         }
         catch
         {
-            result = null;
             return false;
         }
     }
 
-    public static int GetObjectCount()
+    public override string ToString()
+        => $"Склад: {Name}, Місто: {Location}, Місткість: {Capacity}, Завантажено: {CurrentLoad}, Тип: {Type}";
+
+    public string ToCsv()
+        => $"{Name};{Location};{Capacity};{CurrentLoad};{Type}";
+
+    public static Warehouse FromCsv(string csv)
     {
-        return objectCount;
+        var p = csv.Split(';');
+        return new Warehouse(
+            p[0],
+            p[1],
+            int.Parse(p[2]),
+            int.Parse(p[3]),
+            Enum.Parse<WarehouseType>(p[4])
+        );
     }
 }

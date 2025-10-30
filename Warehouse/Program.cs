@@ -1,132 +1,140 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text;
 
 class Program
 {
     static void Main()
     {
-        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        Console.OutputEncoding = Encoding.UTF8;
 
-        // Початкові склади
-        List<Warehouse> warehouses = new List<Warehouse>
-        {
-            new Warehouse("AlphaDepot", "Київ", 1500, 800, WarehouseType.Central),
-            new Warehouse("EastHold", "Львів", 1000, 400, WarehouseType.Regional),
-            new Warehouse("TempStore", "Одеса", 500, 200, WarehouseType.Temporary)
-        };
+        List<Warehouse> warehouses = new List<Warehouse>();
 
         int choice;
         do
         {
             Console.WriteLine("\n===== МЕНЮ =====");
-            Console.WriteLine("1 – Додати склад");
-            Console.WriteLine("2 – Переглянути всі склади");
-            Console.WriteLine("3 – Знайти склад");
-            Console.WriteLine("4 – Продемонструвати поведінку");
-            Console.WriteLine("5 – Видалити склад");
-            Console.WriteLine("6 – Продемонструвати static-методи (Parse/TryParse)");
+            Console.WriteLine("1 – Додати об’єкт");
+            Console.WriteLine("2 – Переглянути всі об’єкти");
+            Console.WriteLine("3 – Знайти об’єкт");
+            Console.WriteLine("4 – Продемонструвати поведінку (AddCargo / RemoveCargo)");
+            Console.WriteLine("5 – Видалити об’єкт");
+            Console.WriteLine("6 – Продемонструвати static-методи");
+            Console.WriteLine("7 – Зберегти у .csv");
+            Console.WriteLine("8 – Зчитати з .csv");
+            Console.WriteLine("9 – Зберегти у .json");
+            Console.WriteLine("10 – Зчитати з .json");
+            Console.WriteLine("11 – Очистити колекцію об’єктів");
             Console.WriteLine("0 – Вийти з програми");
             Console.Write("Ваш вибір: ");
 
-            if (!int.TryParse(Console.ReadLine(), out choice))
-            {
-                Console.WriteLine("❌ Неправильне введення!");
-                continue;
-            }
+            int.TryParse(Console.ReadLine(), out choice);
+            Console.WriteLine();
 
             switch (choice)
             {
-                case 1: // ✅ Додавання складу
-                    Console.Write("Введіть місто: ");
-                    string location = Console.ReadLine();
+                case 1:
+                    AddWarehouse(warehouses);
+                    break;
 
+                case 2:
+                    if (warehouses.Count == 0)
+                        Console.WriteLine("❌ Колекція порожня.");
+                    else
+                        warehouses.ForEach(w => Console.WriteLine(w));
+                    break;
+
+                case 3:
                     Console.Write("Введіть назву складу: ");
                     string name = Console.ReadLine();
-
-                    Console.Write("Введіть максимальну місткість (т): ");
-                    int capacity;
-                    while (!int.TryParse(Console.ReadLine(), out capacity) || capacity <= 0)
-                        Console.Write("❌ Введіть правильне число (>0): ");
-
-                    Console.Write("Введіть поточне завантаження (т): ");
-                    int currentLoad;
-                    while (!int.TryParse(Console.ReadLine(), out currentLoad) || currentLoad < 0 || currentLoad > capacity)
-                        Console.Write("❌ Введіть правильне число (0 <= завантаження <= місткість): ");
-
-                    Console.WriteLine("Оберіть тип складу:");
-                    Console.WriteLine("0 – Центральний");
-                    Console.WriteLine("1 – Регіональний");
-                    Console.WriteLine("2 – Тимчасовий");
-
-                    int typeChoice;
-                    while (!int.TryParse(Console.ReadLine(), out typeChoice) || typeChoice < 0 || typeChoice > 2)
-                        Console.Write("❌ Введіть 0, 1 або 2: ");
-
-                    WarehouseType type = (WarehouseType)typeChoice;
-
-                    Warehouse newWarehouse = new Warehouse(name, location, capacity, currentLoad, type);
-                    warehouses.Add(newWarehouse);
-
-                    Console.WriteLine("✅ Склад успішно додано!");
-                    break;
-
-                case 2: // Переглянути
-                    if (warehouses.Count == 0)
-                        Console.WriteLine("Список порожній.");
-                    else
-                        foreach (var wh in warehouses) Console.WriteLine(wh);
-                    break;
-
-                case 3: // Знайти
-                    Console.Write("Введіть назву складу: ");
-                    string search = Console.ReadLine();
-                    Warehouse found = warehouses.Find(x => x.Name == search);
+                    var found = warehouses.Find(x => x.Name == name);
                     Console.WriteLine(found != null ? found.ToString() : "❌ Не знайдено.");
                     break;
 
-                case 4: // Продемонструвати поведінку
-                    if (warehouses.Count == 0) { Console.WriteLine("Немає складів."); break; }
-                    warehouses[0].AddCargo(100);
-                    warehouses[0].RemoveCargo(50);
-                    Console.WriteLine(warehouses[0]);
+                case 4:
+                    DemonstrateBehavior();
                     break;
 
-                case 5: // Видалити
-                    Console.Write("Введіть назву складу для видалення: ");
-                    string del = Console.ReadLine();
-                    warehouses.RemoveAll(x => x.Name == del);
-                    Console.WriteLine("✅ Видалено (якщо був).");
+                case 5:
+                    Console.Write("Введіть назву для видалення: ");
+                    warehouses.RemoveAll(w => w.Name == Console.ReadLine());
+                    Console.WriteLine("✅ Об’єкт видалено.");
                     break;
 
-                case 6: // Static-методи
-                    string test = "WestDepot;Dnipro;1200;300;Regional";
-                    Console.WriteLine($"\nСпроба Parse для рядка: {test}");
-                    try
-                    {
-                        Warehouse parsed = Warehouse.Parse(test);
-                        Console.WriteLine("✅ Parse успішний: " + parsed);
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine("❌ Parse помилка: " + ex.Message);
-                    }
+                case 6:
+                    DemonstrateStaticMethods();
+                    break;
 
-                    Console.WriteLine("\nСпроба TryParse (невірний рядок):");
-                    if (Warehouse.TryParse("WrongDataString", out Warehouse bad))
-                        Console.WriteLine("✅ Успіх: " + bad);
-                    else
-                        Console.WriteLine("❌ TryParse не зміг перетворити.");
+                case 7:
+                    WarehouseStorage.SaveCsv("warehouses.csv", warehouses);
+                    Console.WriteLine("✅ Збережено у CSV.");
+                    break;
+
+                case 8:
+                    warehouses.AddRange(WarehouseStorage.LoadCsv("warehouses.csv"));
+                    Console.WriteLine("✅ Дані додані з CSV.");
+                    break;
+
+                case 9:
+                    WarehouseStorage.SaveJson("warehouses.json", warehouses);
+                    Console.WriteLine("✅ Збережено у JSON.");
+                    break;
+
+                case 10:
+                    warehouses.AddRange(WarehouseStorage.LoadJson("warehouses.json"));
+                    Console.WriteLine("✅ Дані додані з JSON.");
+                    break;
+
+                case 11:
+                    warehouses.Clear();
+                    Console.WriteLine("✅ Колекцію очищено.");
                     break;
 
                 case 0:
-                    Console.WriteLine("Вихід...");
+                    Console.WriteLine("👋 Вихід із програми...");
                     break;
 
                 default:
-                    Console.WriteLine("❌ Невірний пункт меню.");
+                    Console.WriteLine("❌ Невірний вибір.");
                     break;
             }
 
         } while (choice != 0);
+    }
+
+    static void AddWarehouse(List<Warehouse> warehouses)
+    {
+        Console.Write("Назва: ");
+        string name = Console.ReadLine();
+
+        Console.Write("Місто: ");
+        string location = Console.ReadLine();
+
+        Console.Write("Місткість: ");
+        int capacity = int.Parse(Console.ReadLine());
+
+        Console.Write("Завантажено: ");
+        int currentLoad = int.Parse(Console.ReadLine());
+
+        Console.Write("Тип (0-Central, 1-Regional, 2-Temporary): ");
+        WarehouseType type = (WarehouseType)int.Parse(Console.ReadLine());
+
+        warehouses.Add(new Warehouse(name, location, capacity, currentLoad, type));
+        Console.WriteLine("✅ Додано!");
+    }
+
+    static void DemonstrateBehavior()
+    {
+        var w = new Warehouse("Test", "Kyiv", 500, 200, WarehouseType.Central);
+        Console.WriteLine($"Початкове завантаження: {w.CurrentLoad}");
+        w.AddCargo(100);
+        Console.WriteLine($"Після додавання 100: {w.CurrentLoad}");
+        w.RemoveCargo(50);
+        Console.WriteLine($"Після видалення 50: {w.CurrentLoad}");
+    }
+
+    static void DemonstrateStaticMethods()
+    {
+        Console.WriteLine($"Кількість створених об’єктів: {Warehouse.GetObjectCount()}");
     }
 }
